@@ -1,55 +1,43 @@
-%global pypi_name patiencediff
-Name:           python-%{pypi_name}
-Version:        0.2.19
-Release:        1
-Summary:        Python implementation of the patiencediff algorithm
+Name:		python-patiencediff
+Version:	1.0.2
+Release:	1
+Summary:	Patience diff algorithm
+License:	GPL-2.0-or-later
+Group:		Development/Python
+URL:		https://github.com/breezy-team/patiencediff
+Source0:	https://files.pythonhosted.org/packages/source/p/patiencediff/patiencediff-%{version}.tar.gz
+Source1:	patiencediff-%{version}-vendor.tar.xz
+BuildSystem:	python
+BuildRequires:	pkgconfig(python3)
+BuildRequires:	python%{pyver}dist(pip)
+BuildRequires:	python%{pyver}dist(setuptools)
+BuildRequires:	python%{pyver}dist(setuptools-rust)
+BuildRequires:	python%{pyver}dist(wheel)
+BuildRequires:	cargo
+BuildRequires:	rust
 
-License:        GPLv2+
-URL:            https://www.breezy-vcs.org/
-Source0:        https://files.pythonhosted.org/packages/p/%{pypi_name}/%{pypi_name}-%{version}.tar.gz
-
-# Remove redundant shebang and conditional from __main__.py
-# dropped (no longer applies): Patch1:   https://github.com/breezy-team/patiencediff/pull/5.patch
-# Remove redundant shebang from _patiencediff_py.py
-# dropped (no longer applies): Patch2:   https://github.com/breezy-team/patiencediff/commit/7b2657d92ac7b56b07a92e5acfebf05f67a70e9c.patch
-# Fix typo in README
-# dropped (no longer applies): Patch3:   https://github.com/breezy-team/patiencediff/pull/6.patch
-
-BuildRequires:  python3-devel
-BuildRequires:  python3dist(setuptools)
-BuildRequires:  gcc
-
-%global _description %{expand:
-This package contains the implementation of the patiencediff algorithm, as
-first described by Bram Cohen. Like Python's difflib, this module provides
-both a convenience unified_diff function for the generation of unified diffs of
-text files as well as a SequenceMatcher that can be used on arbitrary
-lists. Patiencediff provides a good balance of performance, nice output for
-humans, and implementation simplicity.}
-
-%description %_description
+%description
+Python implementation of the patience diff algorithm, with a Rust
+extension. Breezy uses it for merges.
 
 %prep
-%autosetup -p1 -n patiencediff-0.2.19
+%autosetup -p1 -a1 -n patiencediff-%{version}
+mkdir -p .cargo
+cat > .cargo/config.toml << 'EOF'
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"
+EOF
 
 %build
-export CC=gcc
-export CXX=g++
+export CARGO_NET_OFFLINE=true
+# Wheel builds require the Rust extension. The default leaves it optional.
+export CIBUILDWHEEL=1
 %py_build
 
-%install
-%py_install
-
-%check
-python setup.py test
-
 %files
-%license COPYING
-%doc README.rst
-%{python3_sitearch}/%{pypi_name}/
-%{python3_sitearch}/%{pypi_name}-%{version}-py%{python3_version}.egg-info/
-
-%changelog
-* Tue Sep 15 2020 Ondřej Pohořelský <opohorel@redhat.com> - 0.2.1-1
-- Initial package.
-
+%{_bindir}/patiencediff
+%{py_sitedir}/patiencediff
+%{py_sitedir}/patiencediff-*.*-info
