@@ -39,5 +39,5 @@ export CIBUILDWHEEL=1
 
 %files
 %{_bindir}/patiencediff
-%{py_sitedir}/patiencediff
-%{py_sitedir}/patiencediff-*.*-info
+%{py_platsitedir}/patiencediff
+%{py_platsitedir}/patiencediff-*.*-info
